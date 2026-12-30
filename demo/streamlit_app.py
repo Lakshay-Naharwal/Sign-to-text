@@ -5,12 +5,11 @@ from pathlib import Path
 
 SAMPLES_DIR = Path(__file__).resolve().parent / "samples"
 SAMPLES = {
-    "Good afternoon": ("good_afternoon.mp4", "Good afternoon", False),
-    "Hello": ("hello.mp4", "Hello", False),
-    "Book": ("book.mp4", "Book", False),
-    "Gift": ("gift.mp4", "Gift", False),
-    "Book + Gift (paused, experimental)": ("book_gift.mp4", "Book / Gift", True),
-    "No hands (negative control)": ("no_hands.mp4", "No sign; rejection expected", False),
+    "Good afternoon": ("good_afternoon.mp4", "Good afternoon"),
+    "Hello": ("hello.mp4", "Hello"),
+    "Book": ("book.mp4", "Book"),
+    "Gift": ("gift.mp4", "Gift"),
+    "No hands (negative control)": ("no_hands.mp4", "No sign; rejection expected"),
 }
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import streamlit as st
@@ -35,16 +34,16 @@ with left:
     expected = None
     if source == "Built-in demo videos":
         chosen = st.selectbox("Choose a demo video", list(SAMPLES))
-        name, expected, paused = SAMPLES[chosen]
-        mode = "Paused sequence (experimental)" if paused else "One known sign"
+        name, expected = SAMPLES[chosen]
+        mode = "One known sign"
         payload = (SAMPLES_DIR / name).read_bytes()
         st.caption(f"Expected reference: {expected}  |  {mode}")
-        st.caption("Selected, face-obscured demo examples; not an independent accuracy benchmark. The paused example is a synthetic concatenation, not a fluent sentence. Actual model predictions may differ.")
+        st.caption("Selected, face-obscured demo examples; not an independent accuracy benchmark. Actual model predictions may differ.")
         st.markdown("Video credit: [AI4Bharat INCLUDE](https://huggingface.co/datasets/ai4bharat/INCLUDE), Sridhar et al. (2020), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Face pixelation, resizing and silent re-encoding applied. The no-hands clip is synthetic.")
         st.download_button("Download selected demo video", payload, file_name=name, mime="video/mp4")
     else:
-        mode=st.radio("Recognition mode",["One known sign","Paused sequence (experimental)"])
-        st.write("Use a well-lit clip with upper body and hands visible. For a sequence, completely lower/out of frame both hands for ~0.5 seconds between signs.")
+        mode="One known sign"
+        st.write("Use a well-lit clip of one individual supported sign, with upper body and hands visible. To compose text, recognize and review each sign separately.")
         vid=st.file_uploader("MP4 / MOV / WEBM / AVI / MKV, max 20 MB and 12 s",type=["mp4","mov","webm","avi","mkv"],key="video")
         st.caption("Only upload a video you have permission to process. Inference occurs on the hosted server; temporary video files are deleted after processing.")
         if vid is not None:
@@ -63,7 +62,7 @@ with left:
                 with tempfile.NamedTemporaryFile(delete=False,suffix=Path(name).suffix.lower()) as out:
                     tmp=Path(out.name);out.write(payload)
                 with st.spinner("Extracting landmarks and recognizing signs."):
-                    result=predict_file(tmp,paused=mode.startswith("Paused"))
+                    result=predict_file(tmp,paused=False)
                 st.session_state["prediction"]=(uid,result)
             except (ValueError,RuntimeError,OSError) as exc: st.error(f"Could not recognize this clip: {exc}")
             finally:
@@ -77,22 +76,12 @@ with right:
     row=st.session_state.get("prediction")
     if row and row[0]==uid:
         result=row[1]
-        if "ranked" in result:
-            st.write(result["note"])
-            st.dataframe([{"Sign":k,"Confidence (%)":round(100*v,2)} for k,v in result["ranked"].items()],hide_index=True,use_container_width=True)
-            if not result["accepted"]: st.warning("Uncertain prediction. Re-record or manually choose the intended sign.")
-            v=st.selectbox("Confirm / correct recognized sign",[""]+vocabulary(),index=0,key="review_"+uid[:12])
-            if st.button("Add reviewed sign",disabled=not v):
-                st.session_state.setdefault("tokens",[]).append(v)
-        else:
-            segments=result["segments"]
-            st.write(result["note"])
-            st.dataframe([{"Start (s)":round(x["start"],2),"End (s)":round(x["end"],2),"Candidate":x["candidate"],"Confidence (%)":round(x["confidence"]*100,1),"Status":"review" if x["accepted"] else "uncertain"} for x in segments],hide_index=True,use_container_width=True)
-            if segments:
-                opts=[""]+vocabulary()
-                words=[st.selectbox(f"Confirm sign {i+1}",opts,key=f"segment_{uid[:12]}_{i}") for i in range(len(segments))]
-                if st.button("Add reviewed sequence",disabled=not all(words)):
-                    st.session_state.setdefault("tokens",[]).extend(words)
+        st.write(result["note"])
+        st.dataframe([{"Sign":k,"Confidence (%)":round(100*v,2)} for k,v in result["ranked"].items()],hide_index=True,use_container_width=True)
+        if not result["accepted"]: st.warning("Uncertain prediction. Re-record or manually choose the intended sign.")
+        v=st.selectbox("Confirm / correct recognized sign",[""]+vocabulary(),index=0,key="review_"+uid[:12])
+        if st.button("Add reviewed sign",disabled=not v):
+            st.session_state.setdefault("tokens",[]).append(v)
     else: st.write("Recognize a clip to view ranked candidates.")
     st.divider()
     st.subheader("3. Compose text")
