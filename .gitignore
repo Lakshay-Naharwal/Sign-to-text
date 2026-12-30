@@ -52,3 +52,7 @@ credentials.json
 .idea/
 *.swp
 .DS_Store
+
+# Private demo-preparation scratch
+/demo/sample_candidates/
+/make_demo_samples_local.py

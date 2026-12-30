@@ -35,6 +35,8 @@ python app_mvp.py --port 7866
 Open http://127.0.0.1:7866. The Windows launcher `run_isl_demo.bat` uses the project's existing virtual environment. The publicly distributed model is INCLUDE only. Local additional models remain optional; don't assume their accuracy transfers to new users.
 
 ## Free-hosting demo
+**[Try the live demo](https://lakshay-isl.streamlit.app/)**. Choose one of the built-in videos or upload a short permitted clip. The included examples are face-obscured derivatives with [source attribution](demo/samples/README.md); they are not an accuracy benchmark.
+
 ```bash
 pip install -r demo/requirements.txt
 streamlit run demo/streamlit_app.py
@@ -47,5 +49,5 @@ Use the upstream [INCLUDE dataset](https://github.com/AI4Bharat/INCLUDE) and off
 ## Data, privacy and scope
 - [INCLUDE dataset](https://huggingface.co/datasets/ai4bharat/INCLUDE), CC BY 4.0, Sridhar et al., ACM Multimedia 2020. The included trained INCLUDE checkpoint is a derived research artifact; see [Model card](MODEL_CARD.md).
 - MediaPipe is a third-party dependency and model asset; the app fetches the official pretrained asset rather than rehosting it.
-- Raw signer videos, facial/pose datasets, detailed recording IDs, research-only checkpoints, and personal logs are intentionally excluded. Respect source dataset terms and obtain consent before recording/deploying signer footage.
+- Raw signer videos, facial/pose datasets, detailed recording IDs, research-only checkpoints, and personal logs are intentionally excluded. Only a small, face-obscured set of CC BY 4.0 demonstration video derivatives is included. Respect source dataset terms and obtain consent before recording/deploying signer footage.
 - This tool can make incorrect suggestions and must not be used as a substitute for a qualified interpreter. Continuous sentence translation is future research requiring signer-diverse aligned annotations and independent evaluation.
