@@ -1,27 +1,53 @@
-# Python environments
+# Python environments and build/test caches
 .venv/
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+.streamlit/secrets.toml
+*.egg-info/
+dist/
+build/
 
-# Data and large files
-data/raw/
-data/processed/
-data/splits/
-checkpoints/
+# Data, models, generated outputs and local research artifacts
+/data/
+/models/
+/checkpoints/
+/reports/
+/scratch/
 *.npy
+*.npz
 *.pkl
 *.h5
 *.pt
 *.pth
-
-# Models
+*.safetensors
 *.task
+*.onnx
+*.log
+logs_*.txt
+*.zip
+*.tar
+*.gz
+*.db
+*.sqlite*
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.jpg
+*.jpeg
+*.png
 
-# Images/Media in reports
-reports/verification/
-
-# IDE and OS files
+# Credentials and machine-specific configuration
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.token
+credentials.json
 .vscode/
 .idea/
 *.swp

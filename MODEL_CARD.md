@@ -1,0 +1,11 @@
+# INCLUDE recognizer model card
+
+**Intended use:** academic demonstration of fixed-vocabulary Indian Sign Language isolated-sign classification, with explicit user review. Not for human assessment, urgent communication, or replacing an interpreter.
+
+**Artifact:** `checkpoints/include_mvp_v1.pt` (2,426,593 bytes). SHA-256: `2f87ddee7c22c110c036955243f297f1b50a8ec9ca4127235afa94ac98f7be9e`. Contains only model state, class names, validation calibration and configuration metadata; loaded with `weights_only=True`.
+
+**Source & attribution:** Sridhar et al., *INCLUDE: A Large Scale Dataset for Indian Sign Language Recognition*, ACM Multimedia 2020. [Official dataset repository](https://github.com/AI4Bharat/INCLUDE), [dataset card (CC BY 4.0)](https://huggingface.co/datasets/ai4bharat/INCLUDE), [CC BY 4.0 legal terms](https://creativecommons.org/licenses/by/4.0/). The model applies landmark extraction, geometry normalization, temporal model training and validation-only calibration to the source clips; it is not the original dataset or authors' model. No raw clips or per-signer records are included in this release.
+
+**Architecture and evaluation:** temporal residual CNN + bidirectional GRU + attention pooling over 48 frames, 352 features, 262 labels. The audited official clip partition contains 3,101 training, 340 validation, 816 test recordings (4,257 valid). Validation selected epoch 58 and calibrated confidence. Official test top-1 96.81%, top-5 99.75%, macro-F1 96.33%. Test was held apart from model selection. There is no verified signer-disjoint split or demonstrated broad camera generalization; a small independent BridgeConn label-match evaluation achieved only 15.87% top-1.
+
+**Limitations:** This is not a continuous translation model. Camera orientation, signing style, region, background and occlusion can alter predictions. Confidence is not a reliable unknown-sign detector. Human review is mandatory. The pause-based sequence mode requires distinct signs separated by lowered/out-of-frame hands. The public online application excludes research-only and non-commercial-data-derived weights, including fingerspelling. It stores no video files after processing in application code, although hosting-provider limits and data practices also apply.
